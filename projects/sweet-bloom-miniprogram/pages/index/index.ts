@@ -56,6 +56,7 @@ type PageData = {
   win: boolean
   resultSummary: string
   rewardSummary: RewardSummary | null
+  cellSize: number
 }
 
 let boardState: Cell[][] = []
@@ -115,6 +116,7 @@ Page<PageData>({
     win: false,
     resultSummary: '',
     rewardSummary: null,
+    cellSize: 78,
   },
 
   onLoad() {
@@ -146,6 +148,8 @@ Page<PageData>({
     roundRecorded = false
     stopTimer()
 
+    const cellSize = this.calculateCellSize(difficulty)
+
     this.setData({
       difficultyKey,
       difficulty,
@@ -164,6 +168,7 @@ Page<PageData>({
       win: false,
       resultSummary: '',
       rewardSummary: null,
+      cellSize,
     })
 
     savePreferences({
@@ -171,6 +176,13 @@ Page<PageData>({
       mode,
       longPressEnabled,
     })
+  },
+
+  calculateCellSize(difficulty: Difficulty) {
+    const maxWidthRpx = 702
+    const gapRpx = 10
+    const totalGap = Math.max(0, difficulty.cols - 1) * gapRpx
+    return Math.floor((maxWidthRpx - totalGap) / difficulty.cols)
   },
 
   renderBoard() {
@@ -395,6 +407,14 @@ Page<PageData>({
         ? rewardSummary?.summary ?? '这局糖果收得真漂亮。'
         : '别担心，坏糖已经都翻出来了，再来一局就能赢回来。',
     })
+
+    if (win) {
+      wx.showToast({
+        title: '胜利啦！',
+        icon: 'success',
+        duration: 1200,
+      })
+    }
 
     this.renderBoard()
     this.syncSummary()

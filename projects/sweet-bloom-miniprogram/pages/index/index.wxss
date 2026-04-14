@@ -143,12 +143,20 @@ page {
 
 .board {
   margin-top: 20rpx;
-  display: grid;
+}
+
+.board-row {
+  display: flex;
   gap: 10rpx;
+  margin-bottom: 10rpx;
+}
+
+.board-row:last-child {
+  margin-bottom: 0;
 }
 
 .cell {
-  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
   border-radius: 18rpx;
   background: linear-gradient(180deg, #fff4f8 0%, #ffe6ef 100%);
   display: flex;
