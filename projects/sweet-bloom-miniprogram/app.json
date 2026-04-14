@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "糖果扫雷",
+    "navigationBarBackgroundColor": "#fff4f7",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#fff7fb",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

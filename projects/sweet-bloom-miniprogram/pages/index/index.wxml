@@ -1,0 +1,95 @@
+<view class="page container">
+  <view class="hero-card card">
+    <view class="hero-top">
+      <view>
+        <view class="title">糖果扫雷</view>
+        <view class="subtitle">微信小程序版 · 先手安全</view>
+      </view>
+      <button class="ghost-btn" bindtap="handleReset">重开</button>
+    </view>
+
+    <view class="progress-row">
+      <text>清理进度 {{progress}}%</text>
+      <text>{{statusText}}</text>
+    </view>
+    <view class="progress-track">
+      <view class="progress-fill" style="width: {{progress}}%;"></view>
+    </view>
+  </view>
+
+  <view class="difficulty-switcher card">
+    <block wx:for="{{difficultyOptions}}" wx:key="key">
+      <button class="difficulty-btn {{item.key === difficultyKey ? 'active' : ''}}" data-key="{{item.key}}" bindtap="handleDifficultyTap">
+        <text class="difficulty-name">{{item.label}}</text>
+        <text class="difficulty-meta">{{item.rows}}×{{item.cols}} · {{item.mines}}雷</text>
+      </button>
+    </block>
+  </view>
+
+  <view class="stats-grid">
+    <view class="stat-card card">
+      <text class="stat-label">计时</text>
+      <text class="stat-value">{{timerText}}</text>
+    </view>
+    <view class="stat-card card">
+      <text class="stat-label">剩余坏糖</text>
+      <text class="stat-value {{minesRemaining < 0 ? 'danger' : ''}}">{{minesRemaining}}</text>
+    </view>
+    <view class="stat-card card">
+      <text class="stat-label">最佳成绩</text>
+      <text class="stat-value">{{bestTimeText}}</text>
+    </view>
+  </view>
+
+  <view class="tips-card card" wx:if="{{showTips}}">
+    <view class="tips-title">操作提示</view>
+    <view class="tip-item">· 默认点击翻开，长按或切到标记模式可插旗</view>
+    <view class="tip-item">· 数字格周围旗数吻合时，再点一次可快捷展开</view>
+    <view class="tip-item">· 第一手及周围九宫格安全</view>
+  </view>
+
+  <view class="board-card card">
+    <view class="board-head">
+      <text>糖果方阵</text>
+      <text class="mode-chip mode-{{mode}}">{{modeText}}</text>
+    </view>
+
+    <view class="board" style="grid-template-columns: repeat({{difficulty.cols}}, 1fr);">
+      <block wx:for="{{board}}" wx:key="rowIndex">
+        <block wx:for="{{item}}" wx:key="colIndex">
+          <view
+            class="cell {{item.viewClass}}"
+            data-row="{{item.row}}"
+            data-col="{{item.col}}"
+            bindtap="handleCellTap"
+            bindlongpress="handleCellLongPress"
+          >
+            <text>{{item.viewText}}</text>
+          </view>
+        </block>
+      </block>
+    </view>
+  </view>
+
+  <view class="bottom-bar card">
+    <button class="mode-btn {{mode === 'open' ? 'active' : ''}}" data-mode="open" bindtap="handleModeChange">翻开</button>
+    <button class="mode-btn {{mode === 'flag' ? 'active' : ''}}" data-mode="flag" bindtap="handleModeChange">标记</button>
+    <button class="primary-btn" bindtap="handleReset">重新开始</button>
+  </view>
+
+  <view class="result-mask" wx:if="{{showResultModal}}">
+    <view class="result-card">
+      <view class="result-emoji">{{win ? '🍬' : '💥'}}</view>
+      <view class="result-title">{{win ? '整理完成' : '踩到坏糖啦'}}</view>
+      <view class="result-subtitle">{{resultSummary}}</view>
+      <view class="reward-box" wx:if="{{win && rewardSummary}}">
+        <view>{{rewardSummary.title}}</view>
+        <view>⭐ {{rewardSummary.stars}} · 金币 {{rewardSummary.coins}}</view>
+      </view>
+      <view class="result-actions">
+        <button class="ghost-btn" bindtap="closeResultModal">先看看</button>
+        <button class="primary-btn" bindtap="handleReset">再来一局</button>
+      </view>
+    </view>
+  </view>
+</view>
