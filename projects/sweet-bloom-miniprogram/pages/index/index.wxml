@@ -1,11 +1,16 @@
 <view class="page container">
   <view class="hero-card card">
+    <view class="hero-bg hero-bg--left">🍭</view>
+    <view class="hero-bg hero-bg--right">🍬</view>
     <view class="hero-top">
       <view>
         <view class="title">糖果扫雷</view>
         <view class="subtitle">微信小程序版 · 先手安全</view>
       </view>
-      <button class="ghost-btn" bindtap="handleReset">重开</button>
+      <view class="hero-actions">
+        <button class="mini-btn" bindtap="handleShare">分享</button>
+        <button class="ghost-btn" bindtap="handleReset">重开</button>
+      </view>
     </view>
 
     <view class="progress-row">
@@ -15,6 +20,7 @@
     <view class="progress-track">
       <view class="progress-fill" style="width: {{progress}}%;"></view>
     </view>
+    <view class="hero-vibe">{{vibeText}}</view>
   </view>
 
   <view class="difficulty-switcher card">
@@ -38,6 +44,21 @@
     <view class="stat-card card">
       <text class="stat-label">最佳成绩</text>
       <text class="stat-value">{{bestTimeText}}</text>
+    </view>
+  </view>
+
+  <view class="stats-grid stats-grid--secondary">
+    <view class="stat-card card soft-card">
+      <text class="stat-label">总对局</text>
+      <text class="stat-value">{{playedText}}</text>
+    </view>
+    <view class="stat-card card soft-card">
+      <text class="stat-label">胜场</text>
+      <text class="stat-value">{{winsText}}</text>
+    </view>
+    <view class="stat-card card soft-card">
+      <text class="stat-label">甜蜜连胜感</text>
+      <text class="stat-value">{{streakText}}</text>
     </view>
   </view>
 
@@ -86,8 +107,9 @@
       <view class="result-title">{{win ? '整理完成' : '踩到坏糖啦'}}</view>
       <view class="result-subtitle">{{resultSummary}}</view>
       <view class="reward-box" wx:if="{{win && rewardSummary}}">
-        <view>{{rewardSummary.title}}</view>
+        <view class="reward-title">{{rewardSummary.title}}</view>
         <view>⭐ {{rewardSummary.stars}} · 金币 {{rewardSummary.coins}}</view>
+        <view class="reward-desc">连胜感：{{rewardSummary.streak}}</view>
       </view>
       <view class="result-actions">
         <button class="ghost-btn" bindtap="closeResultModal">先看看</button>

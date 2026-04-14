@@ -57,6 +57,11 @@ type PageData = {
   resultSummary: string
   rewardSummary: RewardSummary | null
   cellSize: number
+  playedText: string
+  winsText: string
+  streakText: string
+  vibeText: string
+  canShare: boolean
 }
 
 let boardState: Cell[][] = []
@@ -117,6 +122,11 @@ Page<PageData>({
     resultSummary: '',
     rewardSummary: null,
     cellSize: 78,
+    playedText: '0',
+    winsText: '0',
+    streakText: '0',
+    vibeText: '糖纸已经铺好，等你翻开第一颗。',
+    canShare: true,
   },
 
   onLoad() {
@@ -169,6 +179,11 @@ Page<PageData>({
       resultSummary: '',
       rewardSummary: null,
       cellSize,
+      playedText: String(statsState[difficultyKey].played),
+      winsText: String(statsState[difficultyKey].wins),
+      streakText: String(statsState[difficultyKey].wins),
+      vibeText: '糖纸已经铺好，等你翻开第一颗。',
+      canShare: true,
     })
 
     savePreferences({
@@ -191,6 +206,16 @@ Page<PageData>({
     })
   },
 
+  getVibeText() {
+    if (this.data.win) return '这一盘糖果收得很漂亮。'
+    if (this.data.gameOver) return '坏糖翻到了，下局继续稳住。'
+    if (firstClick) return '糖纸已经铺好，等你翻开第一颗。'
+    if (this.data.mode === 'flag') return '现在是标记模式，适合先圈坏糖。'
+    if (this.data.progress >= 75) return '快清完了，胜利就在眼前。'
+    if (this.data.progress >= 35) return '手感起来了，继续稳步推进。'
+    return '慢慢拆糖纸，小心别碰到坏糖。'
+  },
+
   syncSummary() {
     const difficulty = this.data.difficulty
     const safeCells = difficulty.rows * difficulty.cols - difficulty.mines
@@ -208,6 +233,10 @@ Page<PageData>({
       minesRemaining: difficulty.mines - flaggedCount,
       bestTimeText,
       statusText,
+      playedText: String(currentStats.played),
+      winsText: String(currentStats.wins),
+      streakText: String(currentStats.wins),
+      vibeText: this.getVibeText(),
     })
   },
 
@@ -244,6 +273,14 @@ Page<PageData>({
 
   handleReset() {
     this.bootstrapGame(this.data.difficultyKey, this.data.difficulty, this.data.mode)
+  },
+
+  handleShare() {
+    wx.showToast({
+      title: '可接入右上角转发能力',
+      icon: 'none',
+      duration: 1600,
+    })
   },
 
   handleCellTap(event: WechatMiniprogram.TouchEvent) {
@@ -412,6 +449,12 @@ Page<PageData>({
       wx.showToast({
         title: '胜利啦！',
         icon: 'success',
+        duration: 1200,
+      })
+    } else {
+      wx.showToast({
+        title: '踩雷了，再试试',
+        icon: 'none',
         duration: 1200,
       })
     }
