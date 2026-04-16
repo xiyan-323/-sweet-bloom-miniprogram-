@@ -13,6 +13,8 @@
       </view>
     </view>
 
+    <view class="theme-banner">{{themeBannerText}}</view>
+
     <view class="progress-row">
       <text>清理进度 {{progress}}%</text>
       <text>{{statusText}}</text>
@@ -75,6 +77,9 @@
         {{vibrateEnabled ? '震动已开' : '震动已关'}}
       </button>
     </view>
+    <view class="share-tip-row">
+      <text>{{shareImageTip}}</text>
+    </view>
   </view>
 
   <view class="tips-card card" wx:if="{{showTips}}">
@@ -83,6 +88,7 @@
     <view class="tip-item">· 数字格周围旗数吻合时，再点一次可快捷展开</view>
     <view class="tip-item">· 第一手及周围九宫格安全</view>
     <view class="tip-item">· 右上角可直接转发给朋友或分享到朋友圈</view>
+    <view class="tip-item">· 当前已接真实音频播放链路，资源文件可继续替换优化</view>
   </view>
 
   <view class="board-card card">
@@ -119,7 +125,7 @@
 
   <view class="result-mask" wx:if="{{showResultModal}}">
     <view class="result-card">
-      <view class="result-emoji">{{win ? '🍬' : '💥'}}</view>
+      <view class="result-emoji">{{win ? '🍬' : '🧨'}}</view>
       <view class="result-title">{{win ? '整理完成' : '踩到坏糖啦'}}</view>
       <view class="result-subtitle">{{resultSummary}}</view>
       <view class="reward-box" wx:if="{{win && rewardSummary}}">

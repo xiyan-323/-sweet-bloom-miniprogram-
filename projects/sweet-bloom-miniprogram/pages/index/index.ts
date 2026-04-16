@@ -30,7 +30,10 @@ import type {
   GamePreferences,
   GameStats,
   RewardSummary,
+  RewardTier,
 } from '../../utils/types'
+import { candyIcons, rewardTierTheme, soundSpriteMap } from '../../utils/assets'
+import { buildShareImageSvg } from '../../utils/poster'
 
 type ViewCell = Cell & {
   viewClass: string
@@ -67,6 +70,9 @@ type PageData = {
   soundEnabled: boolean
   vibrateEnabled: boolean
   feedbackText: string
+  themeBannerText: string
+  shareImageReady: boolean
+  shareImageTip: string
 }
 
 let boardState: Cell[][] = []
@@ -79,23 +85,27 @@ let statsState: GameStats = createDefaultStats()
 let longPressEnabled = true
 let soundEnabled = true
 let vibrateEnabled = true
+let audioMap: Partial<Record<FeedbackKind, WechatMiniprogram.InnerAudioContext>> = {}
 
 function getCellPresentation(cell: Cell) {
   let viewClass = 'cell'
-  let viewText = ''
+  let viewText = candyIcons.closed
 
   if (cell.isOpen) {
     viewClass += ' open'
     if (cell.isMine) {
       viewClass += ' mine'
-      viewText = '💥'
+      viewText = candyIcons.mine
     } else if (cell.adjacent > 0) {
       viewClass += ` num-${cell.adjacent}`
       viewText = String(cell.adjacent)
+    } else {
+      viewClass += ' empty'
+      viewText = candyIcons.empty
     }
   } else if (cell.isFlagged) {
     viewClass += ' flagged'
-    viewText = '🎀'
+    viewText = candyIcons.flagged
   }
 
   return { ...cell, viewClass, viewText }
@@ -137,6 +147,9 @@ Page<PageData>({
     soundEnabled: true,
     vibrateEnabled: true,
     feedbackText: '已开启震动 + 音效反馈',
+    themeBannerText: '糖果主题视觉升级中',
+    shareImageReady: false,
+    shareImageTip: '分享图准备中',
   },
 
   onLoad(query?: Record<string, string>) {
@@ -156,10 +169,14 @@ Page<PageData>({
     })
 
     this.bootstrapGame(difficultyKey, difficulty, mode, preferences)
+    this.prepareAudioContexts()
+    this.prepareShareImage()
   },
 
   onUnload() {
     stopTimer()
+    Object.values(audioMap).forEach((audio) => audio?.destroy())
+    audioMap = {}
   },
 
   bootstrapGame(
@@ -204,6 +221,7 @@ Page<PageData>({
       soundEnabled,
       vibrateEnabled,
       feedbackText: this.getFeedbackText(),
+      themeBannerText: this.getThemeBannerText(),
     })
 
     savePreferences({
@@ -228,10 +246,50 @@ Page<PageData>({
     })
   },
 
+  prepareAudioContexts() {
+    const entries = Object.entries(soundSpriteMap) as Array<[FeedbackKind, string]>
+    entries.forEach(([kind, src]) => {
+      const audio = wx.createInnerAudioContext()
+      audio.src = src
+      audio.obeyMuteSwitch = false
+      audio.volume = kind === 'win' ? 0.85 : 0.5
+      audioMap[kind] = audio
+    })
+  },
+
+  async prepareShareImage() {
+    const fs = wx.getFileSystemManager()
+    const filePath = `${wx.env.USER_DATA_PATH}/sweet-bloom-share.svg`
+    const svg = buildShareImageSvg('糖果扫雷', '甜系小游戏成品感升级中', '分享这一局甜甜手感')
+
+    try {
+      fs.writeFileSync(filePath, svg, 'utf8')
+      this.setData({
+        shareImageReady: true,
+        shareImageTip: '分享图已生成',
+      })
+    } catch {
+      this.setData({
+        shareImageReady: false,
+        shareImageTip: '分享图生成失败，可继续用默认分享',
+      })
+    }
+  },
+
   getFeedbackText() {
-    const effects = [vibrateEnabled ? '震动' : null, soundEnabled ? '音效' : null].filter(Boolean)
+    const effects = [vibrateEnabled ? '震动' : null, soundEnabled ? '真实音效' : null].filter(Boolean)
     if (effects.length === 0) return '反馈已关闭，适合安静摸鱼'
     return `已开启${effects.join(' + ')}反馈`
+  },
+
+  getThemeBannerText() {
+    if (this.data.win && this.data.rewardSummary) {
+      const tier = this.data.rewardSummary.tier
+      return `${rewardTierTheme[tier].icon} ${rewardTierTheme[tier].label}`
+    }
+    if (this.data.mode === 'flag') return '🎀 标记模式：先把坏糖圈出来'
+    if (firstClick) return '🍭 甜系视觉已升级，先翻开第一颗糖'
+    return '✨ 这一版正在朝“可展示成品”继续收口'
   },
 
   playFeedback(kind: FeedbackKind) {
@@ -244,20 +302,25 @@ Page<PageData>({
     }
 
     if (soundEnabled) {
-      const titleMap: Record<FeedbackKind, string> = {
-        tap: '叮',
-        flag: '啵',
-        win: '甜！',
-        lose: '呀',
-        mode: '切换',
-        share: '分享',
+      try {
+        const audio = audioMap[kind]
+        if (audio) {
+          audio.stop()
+          audio.play()
+        } else {
+          wx.showToast({
+            title: '音效资源未就绪',
+            icon: 'none',
+            duration: 600,
+          })
+        }
+      } catch {
+        wx.showToast({
+          title: '音效播放失败',
+          icon: 'none',
+          duration: 600,
+        })
       }
-
-      wx.showToast({
-        title: titleMap[kind],
-        icon: 'none',
-        duration: 220,
-      })
     }
   },
 
@@ -293,6 +356,7 @@ Page<PageData>({
       streakText: String(currentStats.wins),
       vibeText: this.getVibeText(),
       feedbackText: this.getFeedbackText(),
+      themeBannerText: this.getThemeBannerText(),
     })
   },
 
@@ -312,6 +376,7 @@ Page<PageData>({
     const difficulty = difficultyMap[key]
     this.playFeedback('mode')
     this.bootstrapGame(key, difficulty, this.data.mode)
+    this.prepareShareImage()
   },
 
   handleModeChange(event: WechatMiniprogram.TouchEvent) {
@@ -319,6 +384,7 @@ Page<PageData>({
     this.setData({
       mode,
       modeText: mode === 'open' ? '翻开模式' : '标记模式',
+      themeBannerText: mode === 'flag' ? '🎀 标记模式：先把坏糖圈出来' : this.getThemeBannerText(),
     })
 
     this.playFeedback('mode')
@@ -335,6 +401,7 @@ Page<PageData>({
   handleReset() {
     this.playFeedback('mode')
     this.bootstrapGame(this.data.difficultyKey, this.data.difficulty, this.data.mode)
+    this.prepareShareImage()
   },
 
   handleShare() {
@@ -343,7 +410,7 @@ Page<PageData>({
       menus: ['shareAppMessage', 'shareTimeline'],
     })
     wx.showToast({
-      title: '可用右上角转发给朋友',
+      title: this.data.shareImageReady ? '可带分享图转发' : '可用默认卡片转发',
       icon: 'none',
       duration: 1400,
     })
@@ -353,6 +420,7 @@ Page<PageData>({
     return {
       title: `我在糖果扫雷清到 ${this.data.progress}% 了，来一局？`,
       path: `/pages/index/index?difficulty=${this.data.difficultyKey}`,
+      imageUrl: this.data.shareImageReady ? `${wx.env.USER_DATA_PATH}/sweet-bloom-share.svg` : undefined,
     }
   },
 
@@ -525,6 +593,7 @@ Page<PageData>({
       resultSummary: win
         ? rewardSummary?.summary ?? '这局糖果收得真漂亮。'
         : '别担心，坏糖已经都翻出来了，再来一局就能赢回来。',
+      themeBannerText: win && rewardSummary ? `${rewardTierTheme[rewardSummary.tier].icon} ${rewardTierTheme[rewardSummary.tier].label}` : '🧨 坏糖翻出来了，再来一局',
     })
 
     if (win) {
@@ -543,6 +612,7 @@ Page<PageData>({
       })
     }
 
+    this.prepareShareImage()
     this.renderBoard()
     this.syncSummary()
   },
