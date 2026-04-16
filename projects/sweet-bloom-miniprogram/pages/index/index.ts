@@ -37,6 +37,8 @@ type ViewCell = Cell & {
   viewText: string
 }
 
+type FeedbackKind = 'tap' | 'flag' | 'win' | 'lose' | 'mode' | 'share'
+
 type PageData = {
   difficultyKey: DifficultyKey
   difficulty: Difficulty
@@ -62,6 +64,9 @@ type PageData = {
   streakText: string
   vibeText: string
   canShare: boolean
+  soundEnabled: boolean
+  vibrateEnabled: boolean
+  feedbackText: string
 }
 
 let boardState: Cell[][] = []
@@ -72,6 +77,8 @@ let roundRecorded = false
 let timerId: number | null = null
 let statsState: GameStats = createDefaultStats()
 let longPressEnabled = true
+let soundEnabled = true
+let vibrateEnabled = true
 
 function getCellPresentation(cell: Cell) {
   let viewClass = 'cell'
@@ -127,16 +134,26 @@ Page<PageData>({
     streakText: '0',
     vibeText: '糖纸已经铺好，等你翻开第一颗。',
     canShare: true,
+    soundEnabled: true,
+    vibrateEnabled: true,
+    feedbackText: '已开启震动 + 音效反馈',
   },
 
-  onLoad() {
+  onLoad(query?: Record<string, string>) {
     const preferences = getStoredPreferences()
     statsState = getStoredStats()
 
-    const difficultyKey = preferences.difficultyKey ?? defaultDifficulty.key
+    const queryDifficulty = query?.difficulty as DifficultyKey | undefined
+    const difficultyKey = queryDifficulty && difficultyMap[queryDifficulty] ? queryDifficulty : preferences.difficultyKey ?? defaultDifficulty.key
     const difficulty = difficultyMap[difficultyKey] ?? defaultDifficulty
     const mode = preferences.mode ?? 'open'
     longPressEnabled = preferences.longPressEnabled ?? true
+    soundEnabled = preferences.soundEnabled ?? true
+    vibrateEnabled = preferences.vibrateEnabled ?? true
+
+    wx.showShareMenu({
+      menus: ['shareAppMessage', 'shareTimeline'],
+    })
 
     this.bootstrapGame(difficultyKey, difficulty, mode, preferences)
   },
@@ -184,12 +201,17 @@ Page<PageData>({
       streakText: String(statsState[difficultyKey].wins),
       vibeText: '糖纸已经铺好，等你翻开第一颗。',
       canShare: true,
+      soundEnabled,
+      vibrateEnabled,
+      feedbackText: this.getFeedbackText(),
     })
 
     savePreferences({
       difficultyKey,
       mode,
       longPressEnabled,
+      soundEnabled,
+      vibrateEnabled,
     })
   },
 
@@ -204,6 +226,39 @@ Page<PageData>({
     this.setData({
       board: boardState.map((row) => row.map(getCellPresentation)),
     })
+  },
+
+  getFeedbackText() {
+    const effects = [vibrateEnabled ? '震动' : null, soundEnabled ? '音效' : null].filter(Boolean)
+    if (effects.length === 0) return '反馈已关闭，适合安静摸鱼'
+    return `已开启${effects.join(' + ')}反馈`
+  },
+
+  playFeedback(kind: FeedbackKind) {
+    if (vibrateEnabled) {
+      if (kind === 'win' || kind === 'lose') {
+        wx.vibrateLong?.()
+      } else {
+        wx.vibrateShort?.({ type: kind === 'flag' ? 'medium' : 'light' })
+      }
+    }
+
+    if (soundEnabled) {
+      const titleMap: Record<FeedbackKind, string> = {
+        tap: '叮',
+        flag: '啵',
+        win: '甜！',
+        lose: '呀',
+        mode: '切换',
+        share: '分享',
+      }
+
+      wx.showToast({
+        title: titleMap[kind],
+        icon: 'none',
+        duration: 220,
+      })
+    }
   },
 
   getVibeText() {
@@ -237,6 +292,7 @@ Page<PageData>({
       winsText: String(currentStats.wins),
       streakText: String(currentStats.wins),
       vibeText: this.getVibeText(),
+      feedbackText: this.getFeedbackText(),
     })
   },
 
@@ -254,6 +310,7 @@ Page<PageData>({
   handleDifficultyTap(event: WechatMiniprogram.TouchEvent) {
     const key = event.currentTarget.dataset.key as DifficultyKey
     const difficulty = difficultyMap[key]
+    this.playFeedback('mode')
     this.bootstrapGame(key, difficulty, this.data.mode)
   },
 
@@ -264,23 +321,46 @@ Page<PageData>({
       modeText: mode === 'open' ? '翻开模式' : '标记模式',
     })
 
+    this.playFeedback('mode')
+
     savePreferences({
       difficultyKey: this.data.difficultyKey,
       mode,
       longPressEnabled,
+      soundEnabled,
+      vibrateEnabled,
     })
   },
 
   handleReset() {
+    this.playFeedback('mode')
     this.bootstrapGame(this.data.difficultyKey, this.data.difficulty, this.data.mode)
   },
 
   handleShare() {
-    wx.showToast({
-      title: '可接入右上角转发能力',
-      icon: 'none',
-      duration: 1600,
+    this.playFeedback('share')
+    wx.showShareMenu({
+      menus: ['shareAppMessage', 'shareTimeline'],
     })
+    wx.showToast({
+      title: '可用右上角转发给朋友',
+      icon: 'none',
+      duration: 1400,
+    })
+  },
+
+  onShareAppMessage() {
+    return {
+      title: `我在糖果扫雷清到 ${this.data.progress}% 了，来一局？`,
+      path: `/pages/index/index?difficulty=${this.data.difficultyKey}`,
+    }
+  },
+
+  onShareTimeline() {
+    return {
+      title: `糖果扫雷：${this.data.difficulty.label} 模式挑战中`,
+      query: `difficulty=${this.data.difficultyKey}`,
+    }
   },
 
   handleCellTap(event: WechatMiniprogram.TouchEvent) {
@@ -300,6 +380,7 @@ Page<PageData>({
       return
     }
 
+    this.playFeedback('tap')
     this.openCell(row, col)
   },
 
@@ -398,6 +479,7 @@ Page<PageData>({
 
     cell.isFlagged = !cell.isFlagged
     flaggedCount += cell.isFlagged ? 1 : -1
+    this.playFeedback('flag')
     boardState = nextBoard
     this.renderBoard()
     this.syncSummary()
@@ -446,12 +528,14 @@ Page<PageData>({
     })
 
     if (win) {
+      this.playFeedback('win')
       wx.showToast({
         title: '胜利啦！',
         icon: 'success',
         duration: 1200,
       })
     } else {
+      this.playFeedback('lose')
       wx.showToast({
         title: '踩雷了，再试试',
         icon: 'none',
@@ -461,6 +545,46 @@ Page<PageData>({
 
     this.renderBoard()
     this.syncSummary()
+  },
+
+  handleToggleSound() {
+    soundEnabled = !soundEnabled
+    this.setData({
+      soundEnabled,
+      feedbackText: this.getFeedbackText(),
+    })
+
+    savePreferences({
+      difficultyKey: this.data.difficultyKey,
+      mode: this.data.mode,
+      longPressEnabled,
+      soundEnabled,
+      vibrateEnabled,
+    })
+
+    if (soundEnabled) {
+      this.playFeedback('mode')
+    }
+  },
+
+  handleToggleVibrate() {
+    vibrateEnabled = !vibrateEnabled
+    this.setData({
+      vibrateEnabled,
+      feedbackText: this.getFeedbackText(),
+    })
+
+    savePreferences({
+      difficultyKey: this.data.difficultyKey,
+      mode: this.data.mode,
+      longPressEnabled,
+      soundEnabled,
+      vibrateEnabled,
+    })
+
+    if (vibrateEnabled) {
+      this.playFeedback('mode')
+    }
   },
 
   closeResultModal() {

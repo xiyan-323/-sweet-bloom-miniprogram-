@@ -17,9 +17,19 @@ export function createDefaultStats(): GameStats {
 
 export function getStoredPreferences(): Partial<GamePreferences> {
   try {
-    return wx.getStorageSync(PREFERENCES_STORAGE_KEY) || {}
+    const raw = wx.getStorageSync<Partial<GamePreferences>>(PREFERENCES_STORAGE_KEY) || {}
+    return {
+      longPressEnabled: true,
+      soundEnabled: true,
+      vibrateEnabled: true,
+      ...raw,
+    }
   } catch {
-    return {}
+    return {
+      longPressEnabled: true,
+      soundEnabled: true,
+      vibrateEnabled: true,
+    }
   }
 }
 

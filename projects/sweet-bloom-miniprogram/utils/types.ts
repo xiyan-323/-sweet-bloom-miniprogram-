@@ -23,6 +23,8 @@ export type GamePreferences = {
   difficultyKey: DifficultyKey
   mode: GameMode
   longPressEnabled: boolean
+  soundEnabled: boolean
+  vibrateEnabled: boolean
 }
 
 export type DifficultyStats = {

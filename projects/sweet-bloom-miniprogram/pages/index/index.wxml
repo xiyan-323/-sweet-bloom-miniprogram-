@@ -62,11 +62,27 @@
     </view>
   </view>
 
+  <view class="settings-card card">
+    <view class="settings-head">
+      <view class="tips-title">反馈设置</view>
+      <view class="feedback-text">{{feedbackText}}</view>
+    </view>
+    <view class="settings-row">
+      <button class="toggle-btn {{soundEnabled ? 'active' : ''}}" bindtap="handleToggleSound">
+        {{soundEnabled ? '音效已开' : '音效已关'}}
+      </button>
+      <button class="toggle-btn {{vibrateEnabled ? 'active' : ''}}" bindtap="handleToggleVibrate">
+        {{vibrateEnabled ? '震动已开' : '震动已关'}}
+      </button>
+    </view>
+  </view>
+
   <view class="tips-card card" wx:if="{{showTips}}">
     <view class="tips-title">操作提示</view>
     <view class="tip-item">· 默认点击翻开，长按或切到标记模式可插旗</view>
     <view class="tip-item">· 数字格周围旗数吻合时，再点一次可快捷展开</view>
     <view class="tip-item">· 第一手及周围九宫格安全</view>
+    <view class="tip-item">· 右上角可直接转发给朋友或分享到朋友圈</view>
   </view>
 
   <view class="board-card card">

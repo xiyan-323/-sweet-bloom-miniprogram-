@@ -64,7 +64,8 @@ page {
 .tip-item,
 .progress-row,
 .board-head,
-.result-subtitle {
+.result-subtitle,
+.feedback-text {
   color: #9f7e93;
   font-size: 24rpx;
 }
@@ -172,6 +173,34 @@ page {
 
 .tip-item {
   margin-bottom: 8rpx;
+}
+
+.settings-head,
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.settings-head {
+  margin-bottom: 16rpx;
+}
+
+.toggle-btn {
+  flex: 1;
+  border: none;
+  border-radius: 18rpx;
+  padding: 18rpx 20rpx;
+  font-size: 24rpx;
+  line-height: 1.2;
+  background: #fff3f7;
+  color: #7d556c;
+}
+
+.toggle-btn.active {
+  background: linear-gradient(135deg, #ffc3d8 0%, #ff9fc4 100%);
+  color: #7a4760;
 }
 
 .board-card {
