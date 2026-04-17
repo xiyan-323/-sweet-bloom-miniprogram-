@@ -190,7 +190,8 @@ page {
 }
 
 .settings-head,
-.settings-row {
+.settings-row,
+.delivery-status-grid {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -199,6 +200,36 @@ page {
 
 .settings-head {
   margin-bottom: 16rpx;
+}
+
+.delivery-status-grid {
+  margin-top: 18rpx;
+  align-items: stretch;
+}
+
+.delivery-chip {
+  flex: 1;
+  padding: 18rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 245, 249, 0.95);
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.delivery-label {
+  font-size: 22rpx;
+  color: #b18a9e;
+}
+
+.delivery-value {
+  font-size: 24rpx;
+  color: #7a5268;
+  font-weight: 600;
+}
+
+.settings-row {
+  margin-bottom: 4rpx;
 }
 
 .toggle-btn {
@@ -215,6 +246,15 @@ page {
 .share-tip-row {
   margin-top: 16rpx;
   justify-content: flex-start;
+}
+
+.share-tip-row--muted {
+  margin-top: 10rpx;
+  color: #b291a4;
+}
+
+.share-tip-row--muted text {
+  color: #b291a4;
 }
 
 .board-card {

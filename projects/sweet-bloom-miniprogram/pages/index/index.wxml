@@ -77,8 +77,21 @@
         {{vibrateEnabled ? '震动已开' : '震动已关'}}
       </button>
     </view>
+    <view class="delivery-status-grid">
+      <view class="delivery-chip">
+        <text class="delivery-label">音效</text>
+        <text class="delivery-value">{{audioReadyText}}</text>
+      </view>
+      <view class="delivery-chip">
+        <text class="delivery-label">视觉</text>
+        <text class="delivery-value">{{visualReadyText}}</text>
+      </view>
+    </view>
     <view class="share-tip-row">
       <text>{{shareImageTip}}</text>
+    </view>
+    <view class="share-tip-row share-tip-row--muted">
+      <text>{{audioFallbackNotice}}</text>
     </view>
   </view>
 
@@ -89,6 +102,7 @@
     <view class="tip-item">· 第一手及周围九宫格安全</view>
     <view class="tip-item">· 右上角可直接转发给朋友或分享到朋友圈</view>
     <view class="tip-item">· 当前已接真实音频播放链路，资源文件可继续替换优化</view>
+    <view class="tip-item">· 分享文案会根据胜负、进度、难度自动变化，更适合直接演示</view>
   </view>
 
   <view class="board-card card">

@@ -73,6 +73,11 @@ type PageData = {
   themeBannerText: string
   shareImageReady: boolean
   shareImageTip: string
+  audioReadyText: string
+  visualReadyText: string
+  audioFallbackNotice: string
+  shareCardTitle: string
+  shareCardAccent: string
 }
 
 let boardState: Cell[][] = []
@@ -150,6 +155,11 @@ Page<PageData>({
     themeBannerText: '糖果主题视觉升级中',
     shareImageReady: false,
     shareImageTip: '分享图准备中',
+    audioReadyText: '音效资源待落位',
+    visualReadyText: '当前使用糖果风占位视觉',
+    audioFallbackNotice: '未放入 mp3 时会自动静默兜底，不影响演示',
+    shareCardTitle: '糖果扫雷',
+    shareCardAccent: '分享这一局甜甜手感',
   },
 
   onLoad(query?: Record<string, string>) {
@@ -222,6 +232,11 @@ Page<PageData>({
       vibrateEnabled,
       feedbackText: this.getFeedbackText(),
       themeBannerText: this.getThemeBannerText(),
+      audioReadyText: this.getAudioReadyText(),
+      visualReadyText: this.getVisualReadyText(),
+      audioFallbackNotice: '未放入 mp3 时会自动静默兜底，不影响演示',
+      shareCardTitle: this.getShareCardTitle(),
+      shareCardAccent: this.getShareCardAccent(),
     })
 
     savePreferences({
@@ -260,18 +275,25 @@ Page<PageData>({
   async prepareShareImage() {
     const fs = wx.getFileSystemManager()
     const filePath = `${wx.env.USER_DATA_PATH}/sweet-bloom-share.svg`
-    const svg = buildShareImageSvg('糖果扫雷', '甜系小游戏成品感升级中', '分享这一局甜甜手感')
+    const title = this.getShareCardTitle()
+    const subtitle = this.getShareCardSubtitle()
+    const accentText = this.getShareCardAccent()
+    const svg = buildShareImageSvg(title, subtitle, accentText)
 
     try {
       fs.writeFileSync(filePath, svg, 'utf8')
       this.setData({
         shareImageReady: true,
-        shareImageTip: '分享图已生成',
+        shareImageTip: `分享图已生成：${title}`,
+        shareCardTitle: title,
+        shareCardAccent: accentText,
       })
     } catch {
       this.setData({
         shareImageReady: false,
         shareImageTip: '分享图生成失败，可继续用默认分享',
+        shareCardTitle: title,
+        shareCardAccent: accentText,
       })
     }
   },
@@ -280,6 +302,43 @@ Page<PageData>({
     const effects = [vibrateEnabled ? '震动' : null, soundEnabled ? '真实音效' : null].filter(Boolean)
     if (effects.length === 0) return '反馈已关闭，适合安静摸鱼'
     return `已开启${effects.join(' + ')}反馈`
+  },
+
+  getAudioReadyText() {
+    return soundEnabled ? '音效链路已接通，待替换正式 mp3' : '音效已关闭，可静默演示'
+  },
+
+  getVisualReadyText() {
+    if (this.data.win && this.data.rewardSummary) {
+      return `当前分享主视觉：${rewardTierTheme[this.data.rewardSummary.tier].label}`
+    }
+    if (this.data.mode === 'flag') return '当前视觉强调：标记模式高亮'
+    return '当前视觉方案：糖果风占位图标 + 横幅文案'
+  },
+
+  getShareCardTitle() {
+    if (this.data.win && this.data.rewardSummary) {
+      return `${rewardTierTheme[this.data.rewardSummary.tier].icon} ${rewardTierTheme[this.data.rewardSummary.tier].label}`
+    }
+    if (this.data.gameOver) return '糖果扫雷 · 再来一局'
+    if (firstClick) return '糖果扫雷 · 开局安全'
+    return `糖果扫雷 · 已清理 ${this.data.progress}%`
+  },
+
+  getShareCardSubtitle() {
+    if (this.data.win) return `本局用时 ${this.data.timerText}，甜系收口完成度继续提升`
+    if (this.data.gameOver) return '坏糖已经翻出来了，下一局继续稳一点'
+    if (firstClick) return '甜系小游戏成品感升级中'
+    return `${this.data.difficulty.label} · ${this.data.mode === 'open' ? '翻开模式' : '标记模式'} · 当前剩余 ${this.data.minesRemaining}`
+  },
+
+  getShareCardAccent() {
+    if (this.data.win && this.data.rewardSummary) {
+      return `奖励 ${this.data.rewardSummary.stars} 星 · 金币 ${this.data.rewardSummary.coins}`
+    }
+    if (this.data.gameOver) return '再来一局，把坏糖都圈出来'
+    if (this.data.progress >= 60) return '快清完了，适合直接分享战绩'
+    return '分享这一局甜甜手感'
   },
 
   getThemeBannerText() {
@@ -307,18 +366,10 @@ Page<PageData>({
         if (audio) {
           audio.stop()
           audio.play()
-        } else {
-          wx.showToast({
-            title: '音效资源未就绪',
-            icon: 'none',
-            duration: 600,
-          })
         }
       } catch {
-        wx.showToast({
-          title: '音效播放失败',
-          icon: 'none',
-          duration: 600,
+        this.setData({
+          audioReadyText: '音效播放失败，已自动回退为静默演示',
         })
       }
     }
@@ -357,6 +408,10 @@ Page<PageData>({
       vibeText: this.getVibeText(),
       feedbackText: this.getFeedbackText(),
       themeBannerText: this.getThemeBannerText(),
+      audioReadyText: this.getAudioReadyText(),
+      visualReadyText: this.getVisualReadyText(),
+      shareCardTitle: this.getShareCardTitle(),
+      shareCardAccent: this.getShareCardAccent(),
     })
   },
 
@@ -418,7 +473,7 @@ Page<PageData>({
 
   onShareAppMessage() {
     return {
-      title: `我在糖果扫雷清到 ${this.data.progress}% 了，来一局？`,
+      title: this.getShareCardTitle(),
       path: `/pages/index/index?difficulty=${this.data.difficultyKey}`,
       imageUrl: this.data.shareImageReady ? `${wx.env.USER_DATA_PATH}/sweet-bloom-share.svg` : undefined,
     }
@@ -426,7 +481,7 @@ Page<PageData>({
 
   onShareTimeline() {
     return {
-      title: `糖果扫雷：${this.data.difficulty.label} 模式挑战中`,
+      title: `${this.getShareCardTitle()}｜${this.getShareCardAccent()}`,
       query: `difficulty=${this.data.difficultyKey}`,
     }
   },
