@@ -185,8 +185,18 @@ page {
   color: #6c465d;
 }
 
-.tip-item {
+.tip-item,
+.check-item {
   margin-bottom: 8rpx;
+}
+
+.delivery-checklist {
+  background: linear-gradient(180deg, rgba(255, 251, 253, 0.98) 0%, rgba(255, 245, 249, 0.96) 100%);
+}
+
+.check-item {
+  color: #866175;
+  font-size: 24rpx;
 }
 
 .settings-head,

@@ -101,8 +101,16 @@
     <view class="tip-item">· 数字格周围旗数吻合时，再点一次可快捷展开</view>
     <view class="tip-item">· 第一手及周围九宫格安全</view>
     <view class="tip-item">· 右上角可直接转发给朋友或分享到朋友圈</view>
-    <view class="tip-item">· 当前已接真实音频播放链路，资源文件可继续替换优化</view>
+    <view class="tip-item">· 当前音效链路已接通，未替换正式资源时会自动静默兜底</view>
     <view class="tip-item">· 分享文案会根据胜负、进度、难度自动变化，更适合直接演示</view>
+  </view>
+
+  <view class="delivery-checklist card">
+    <view class="tips-title">交付前检查</view>
+    <view class="check-item">{{shareImageReady ? '✅' : '🟡'}} 分享图：{{shareImageReady ? '已生成，可直接演示' : '生成失败，先用默认分享卡片'}}</view>
+    <view class="check-item">{{soundEnabled ? '🟡' : '✅'}} 音效：{{audioReadyText}}</view>
+    <view class="check-item">🟡 视觉：{{visualReadyText}}</view>
+    <view class="check-item">✅ 玩法：首手安全、插旗、快捷展开、胜负结算已可演示</view>
   </view>
 
   <view class="board-card card">

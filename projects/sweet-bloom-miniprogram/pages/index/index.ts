@@ -152,11 +152,11 @@ Page<PageData>({
     soundEnabled: true,
     vibrateEnabled: true,
     feedbackText: '已开启震动 + 音效反馈',
-    themeBannerText: '糖果主题视觉升级中',
+    themeBannerText: '糖果扫雷 · 可直接演示版',
     shareImageReady: false,
     shareImageTip: '分享图准备中',
-    audioReadyText: '音效资源待落位',
-    visualReadyText: '当前使用糖果风占位视觉',
+    audioReadyText: '音效链路待验收',
+    visualReadyText: '当前使用糖果风演示视觉',
     audioFallbackNotice: '未放入 mp3 时会自动静默兜底，不影响演示',
     shareCardTitle: '糖果扫雷',
     shareCardAccent: '分享这一局甜甜手感',
@@ -313,7 +313,7 @@ Page<PageData>({
       return `当前分享主视觉：${rewardTierTheme[this.data.rewardSummary.tier].label}`
     }
     if (this.data.mode === 'flag') return '当前视觉强调：标记模式高亮'
-    return '当前视觉方案：糖果风占位图标 + 横幅文案'
+    return '当前视觉方案：糖果风演示图标 + 横幅文案'
   },
 
   getShareCardTitle() {
@@ -347,8 +347,8 @@ Page<PageData>({
       return `${rewardTierTheme[tier].icon} ${rewardTierTheme[tier].label}`
     }
     if (this.data.mode === 'flag') return '🎀 标记模式：先把坏糖圈出来'
-    if (firstClick) return '🍭 甜系视觉已升级，先翻开第一颗糖'
-    return '✨ 这一版正在朝“可展示成品”继续收口'
+    if (firstClick) return '🍭 甜系玩法已就绪，先翻开第一颗糖'
+    return '✨ 当前版本已适合直接演示与对外展示'
   },
 
   playFeedback(kind: FeedbackKind) {
@@ -440,6 +440,7 @@ Page<PageData>({
       mode,
       modeText: mode === 'open' ? '翻开模式' : '标记模式',
       themeBannerText: mode === 'flag' ? '🎀 标记模式：先把坏糖圈出来' : this.getThemeBannerText(),
+      shareImageTip: this.data.shareImageReady ? this.data.shareImageTip : '分享图准备中',
     })
 
     this.playFeedback('mode')
@@ -648,7 +649,7 @@ Page<PageData>({
       resultSummary: win
         ? rewardSummary?.summary ?? '这局糖果收得真漂亮。'
         : '别担心，坏糖已经都翻出来了，再来一局就能赢回来。',
-      themeBannerText: win && rewardSummary ? `${rewardTierTheme[rewardSummary.tier].icon} ${rewardTierTheme[rewardSummary.tier].label}` : '🧨 坏糖翻出来了，再来一局',
+      themeBannerText: win && rewardSummary ? `${rewardTierTheme[rewardSummary.tier].icon} ${rewardTierTheme[rewardSummary.tier].label}` : '🧨 这一局先记住坏糖位置，下一局更稳',
     })
 
     if (win) {
